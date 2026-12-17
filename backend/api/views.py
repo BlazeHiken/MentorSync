@@ -22,16 +22,20 @@ from .permissions import (
 @api_view(['GET'])
 @permission_classes([AllowAny])
 def health_check(request):
-    db_healthy = True
     try:
         connections['default'].cursor()
     except OperationalError:
-        db_healthy = False
+        return Response({
+            "status": "unhealthy",
+            "message": "MentorSync backend database is unavailable",
+            "database_connected": False,
+        }, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+
     return Response({
         "status": "healthy",
         "message": "MentorSync backend is running",
-        "database_connected": db_healthy
-    })
+        "database_connected": True,
+    }, status=status.HTTP_200_OK)
 
 class DivisionViewSet(viewsets.ModelViewSet):
     serializer_class = DivisionSerializer
